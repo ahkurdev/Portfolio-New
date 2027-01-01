@@ -118,7 +118,7 @@ export function Portrait() {
       </svg>
       <Image
         src="/images/ahmad-cutout.png"
-        alt="Ahmad Kurniawan wearing a suit"
+        alt="Ahmad Kurniawan"
         width={1000}
         height={1000}
         sizes="(max-width: 759px) 120vw, (max-width: 1280px) 68vw, 900px"

@@ -5,14 +5,10 @@ import { ArrowRight } from "lucide-react";
 import { stack } from "@/data/portfolio";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
 import TechIcon from "@/components/tech-icon";
-const descriptions = [
-  "Languages I use for web, mobile, desktop, and systems programming.",
-  "The building blocks behind my interfaces and application runtime.",
-  "Relational and document databases, cloud services, and data processing.",
-  "Python tools for network work, HTTP requests, parsing, SSH, and packaging.",
-  "My everyday workspace for version control, development, APIs, and containers.",
-];
+import { useLanguage } from "@/components/language";
+
 export default function TechnologyWorkbench() {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const reduced = useMotionPreference();
   return (
@@ -26,11 +22,7 @@ export default function TechnologyWorkbench() {
           </p>
         ))}
       </noscript>
-      <div
-        className="technology-picker"
-        role="group"
-        aria-label="Choose a technology category"
-      >
+      <div className="technology-picker" role="group" aria-label={t.stack}>
         {stack.map((group, index) => (
           <button
             key={group.category}
@@ -39,7 +31,7 @@ export default function TechnologyWorkbench() {
             onClick={() => setSelected(index)}
           >
             <span className="mono">0{index + 1}</span>
-            <span>{group.category}</span>
+            <span>{t.categories[index][0]}</span>
             <ArrowRight size={18} aria-hidden="true" />
           </button>
         ))}
@@ -54,8 +46,8 @@ export default function TechnologyWorkbench() {
         }
         transition={{ duration: 0.4 }}
       >
-        <h3>{stack[selected].category}</h3>
-        <p>{descriptions[selected]}</p>
+        <h3>{t.categories[selected][0]}</h3>
+        <p>{t.categories[selected][1]}</p>
         <ul className="technology-pieces">
           {stack[selected].items.map((item) => (
             <li key={item}>
@@ -66,7 +58,7 @@ export default function TechnologyWorkbench() {
         </ul>
       </motion.div>
       <span className="sr-only" role="status">
-        {stack[selected].category}, {stack[selected].items.join(", ")}
+        {t.categories[selected][0]}, {stack[selected].items.join(", ")}
       </span>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { profile } from "@/data/portfolio";
+import { LanguageProvider } from "@/components/language";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -20,7 +21,6 @@ const title = "Ahmad Kurniawan | Full-Stack Developer";
 const description =
   "Full-Stack Developer in Lampung, Indonesia. Web, mobile, and desktop software, including Sinar Mulyo, Hikalist, Caloris, and TaskFlow.";
 export const metadata: Metadata = {
-  title,
   description,
   applicationName: "Ahmad Kurniawan Portfolio",
   metadataBase: new URL(siteUrl || "http://localhost:3000"),
@@ -61,7 +61,7 @@ export default function RootLayout({
       className={`${sans.variable} ${mono.variable}`}
     >
       <body>
-        {children}
+        <LanguageProvider>{children}</LanguageProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

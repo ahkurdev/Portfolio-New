@@ -12,7 +12,7 @@ interface GooeyNavProps {
 export default function GooeyNav({ items, active, onNavigate }: GooeyNavProps) {
   const reduced = useReducedMotion();
   return (
-    <nav aria-label="Primary navigation" className="gooey-nav">
+    <nav className="gooey-nav">
       <ul>
         {items.map((item) => (
           <li key={item.href}>

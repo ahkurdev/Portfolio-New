@@ -24,6 +24,7 @@ import { profile, projects } from "@/data/portfolio";
 
 import type { GitHubStats } from "@/lib/github";
 import TechIcon from "@/components/tech-icon";
+import { LanguagePicker, useLanguage } from "@/components/language";
 
 const Lanyard = dynamic(() => import("@/components/Lanyard"), {
   ssr: false,
@@ -89,18 +90,18 @@ export function PortraitMotion({ children }: { children: ReactNode }) {
   );
 }
 
-const navItems = ["Home", "Work", "About", "Stack", "Contact"].map((label) => ({
-  label,
-  href: `#${label.toLowerCase()}`,
-}));
+const sectionIds = ["home", "work", "about", "stack", "contact"];
 
 export function Navigation() {
-  const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
+  const [panel, setPanel] = useState<"menu" | "language" | null>(null);
+  const open = panel === "menu";
   const [active, setActive] = useState("home");
   const menuRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const sections = navItems
-      .map((item) => document.getElementById(item.href.slice(1)))
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
     const update = () => {
       const atEnd =
@@ -120,15 +121,18 @@ export function Navigation() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [t]);
   useEffect(() => {
-    if (!open) return;
+    if (!panel) return;
+    if (open)
+      navRef.current?.querySelector("a")?.focus({ preventScroll: true });
     const closeOutside = (e: Event) => {
-      if (e.target instanceof Element && !e.target.closest(".site-header"))
-        setOpen(false);
+      const container = open ? ".site-header" : ".language-picker";
+      if (e.target instanceof Element && !e.target.closest(container))
+        setPanel(null);
     };
-    const wide = window.matchMedia("(min-width: 760px)");
-    const close = () => setOpen(false);
+    const wide = window.matchMedia("(min-width: 940px)");
+    const close = () => setPanel(null);
     wide.addEventListener("change", close);
     document.addEventListener("pointerdown", closeOutside);
     document.addEventListener("focusin", closeOutside);
@@ -137,55 +141,75 @@ export function Navigation() {
       document.removeEventListener("pointerdown", closeOutside);
       document.removeEventListener("focusin", closeOutside);
     };
-  }, [open]);
+  }, [panel, open]);
   return (
-    <header
-      className="site-header"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          setOpen(false);
-          menuRef.current?.focus();
-        }
-      }}
-    >
-      <div className="header-inner wrap">
-        <a
-          href="#home"
-          className="wordmark"
-          aria-label="Ahmad Kurniawan home"
-          onClick={() => setOpen(false)}
-        >
-          ahkur<span>dev</span>
-          <span className="wordmark-period">.</span>
-        </a>
-        <Button
-          ref={menuRef}
-          className="mobile-menu"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls="navigation"
-        >
-          <span>{open ? "Close" : "Menu"}</span>
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </Button>
-        <div id="navigation" className={`navigation ${open ? "is-open" : ""}`}>
-          <GooeyNav
-            items={navItems}
-            active={active}
-            onNavigate={() => setOpen(false)}
-          />
+    <>
+      <a href="#main" className="skip-link">
+        {t.skip}
+      </a>
+      <header
+        className="site-header"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) {
+            setPanel(null);
+            menuRef.current?.focus();
+          }
+        }}
+      >
+        <div className="header-inner wrap">
+          <a
+            href="#home"
+            className="wordmark"
+            dir="ltr"
+            aria-label={`Ahmad Kurniawan · ${t.nav[0]}`}
+            onClick={() => setPanel(null)}
+          >
+            ahkur<span>dev</span>
+            <span className="wordmark-period">.</span>
+          </a>
+          <div
+            ref={navRef}
+            id="navigation"
+            className={`navigation ${open ? "is-open" : ""}`}
+          >
+            <GooeyNav
+              items={sectionIds.map((id, i) => ({
+                label: t.nav[i],
+                href: `#${id}`,
+              }))}
+              active={active}
+              onNavigate={() => setPanel(null)}
+            />
+          </div>
+          <div className="header-tools">
+            <LanguagePicker
+              open={panel === "language"}
+              onOpenChange={(value) => setPanel(value ? "language" : null)}
+            />
+            <Button
+              ref={menuRef}
+              className="mobile-menu"
+              onClick={() => setPanel(open ? null : "menu")}
+              aria-expanded={open}
+              aria-label={open ? t.close : t.menu}
+              aria-controls="navigation"
+            >
+              <span>{open ? t.close : t.menu}</span>
+              {open ? <X size={18} /> : <Menu size={18} />}
+            </Button>
+            <a className="header-contact" href={`mailto:${profile.email}`}>
+              {t.talk} <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <a className="header-contact" href={`mailto:${profile.email}`}>
-          Let’s talk <ArrowUpRight size={17} aria-hidden="true" />
-        </a>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }
 
 export function HeroWords() {
   return (
-    <h1 id="hero-heading" aria-label={profile.name}>
+    <h1 id="hero-heading" dir="ltr" aria-label={profile.name}>
       <SplitText
         text="Ahmad"
         tag="span"
@@ -242,15 +266,18 @@ function StatNumber({ value }: { value: number }) {
   );
 }
 export function GitHubNumbers({ stats }: { stats: GitHubStats }) {
+  const { t, locale } = useLanguage();
   return (
     <div className="stat-list">
       {[
-        [stats.public_repos, "Public repositories"],
+        [stats.public_repos, t.stats[2]],
         [
           stats.followers,
-          stats.followers === 1 ? "GitHub follower" : "GitHub followers",
+          locale === "en" && stats.followers === 1
+            ? "GitHub follower"
+            : t.stats[3],
         ],
-        [projects.length, "Selected projects"],
+        [projects.length, t.stats[4]],
       ].map(([value, label]) => (
         <div key={label}>
           <StatNumber value={Number(value)} />
@@ -262,6 +289,7 @@ export function GitHubNumbers({ stats }: { stats: GitHubStats }) {
 }
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduced = useReducedMotion();
@@ -290,11 +318,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     >
       {status === "copied" ? <Check size={17} /> : <Copy size={17} />}
       <span className="copy-status" role="status">
-        {status === "copied"
-          ? "Copied"
-          : status === "error"
-            ? "Select text to copy"
-            : ""}
+        {status === "copied" ? t.copy[2] : status === "error" ? t.copy[3] : ""}
       </span>
     </Button>
   );
@@ -331,21 +355,23 @@ const loopLogos = loopIcons.map((name) => ({
   title: name,
 }));
 export function StackLoop() {
+  const { t } = useLanguage();
   return (
-    <div className="stack-loop">
+    <div className="stack-loop" dir="ltr">
       <div className="stack-loop-track">
         <LogoLoop
           logos={loopLogos}
           speed={30}
           logoHeight={34}
           gap={64}
-          ariaLabel="Core technologies"
+          ariaLabel={t.stack}
         />
       </div>
     </div>
   );
 }
 function StaticIdentity() {
+  const { t } = useLanguage();
   return (
     <div className="identity-static">
       <div className="lanyard-strap" aria-hidden="true" />
@@ -353,7 +379,7 @@ function StaticIdentity() {
       <div className="identity-badge">
         <Image
           src="/images/ahmad-portrait.jpeg"
-          alt={`${profile.name}, ${profile.role} in ${profile.location}`}
+          alt={`${profile.name} · ${t.role} ${t.location}`}
           width={1440}
           height={1440}
           sizes="340px"
@@ -372,7 +398,7 @@ function CardStatus({ children }: { children: ReactNode }) {
 }
 
 class LanyardBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; unavailable: string },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -383,7 +409,7 @@ class LanyardBoundary extends Component<
     return this.state.failed ? (
       <>
         <StaticIdentity />
-        <CardStatus>3D is unavailable in this browser.</CardStatus>
+        <CardStatus>{this.props.unavailable}</CardStatus>
       </>
     ) : (
       this.props.children
@@ -392,6 +418,7 @@ class LanyardBoundary extends Component<
 }
 
 function InteractiveIdentity() {
+  const { t } = useLanguage();
   const [state, setState] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
@@ -415,12 +442,12 @@ function InteractiveIdentity() {
         {state === "ready" ? (
           <>
             <Hand aria-hidden="true" size={17} />
-            Drag to swing
+            {t.card[2]}
           </>
         ) : state === "loading" ? (
-          "Loading interactive card…"
+          t.card[3]
         ) : (
-          "3D is unavailable in this browser."
+          t.card[4]
         )}
       </CardStatus>
     </>
@@ -428,6 +455,7 @@ function InteractiveIdentity() {
 }
 
 export function IdentityCard() {
+  const { t } = useLanguage();
   const [interactive, setInteractive] = useState(false);
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -451,7 +479,7 @@ export function IdentityCard() {
   return (
     <div ref={ref} className="identity-scene">
       {interactive && !reduced && inView ? (
-        <LanyardBoundary>
+        <LanyardBoundary unavailable={t.card[4]}>
           <InteractiveIdentity />
         </LanyardBoundary>
       ) : (
@@ -462,9 +490,7 @@ export function IdentityCard() {
           variant="ghost"
           className="identity-toggle"
           data-interactive={interactive}
-          aria-label={
-            interactive ? "Close interactive view" : "Try interactive card"
-          }
+          aria-label={interactive ? t.card[1] : t.card[0]}
           onClick={() => setInteractive(!interactive)}
         >
           {interactive ? (
@@ -472,7 +498,7 @@ export function IdentityCard() {
           ) : (
             <>
               <Hand aria-hidden="true" />
-              Try interactive card
+              {t.card[0]}
             </>
           )}
         </Button>

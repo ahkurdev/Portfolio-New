@@ -1,19 +1,28 @@
 import Image from "next/image";
+import { useLanguage } from "@/components/language";
 
 export function ProjectVisual({ id }: { id: string }) {
+  const { t, locale } = useLanguage();
   if (id === "01")
     return (
       <figure className="project-visual village-visual">
         <div className="browser-frame">
           <Image
             src="/images/sinar-mulyo.png"
-            alt="Actual Sinar Mulyo homepage with village profile navigation and public information"
+            alt={`Pekon Sinar Mulyo · ${t.village.category}`}
             width={1268}
             height={713}
             sizes="(max-width: 720px) 90vw, 65vw"
           />
         </div>
-        <figcaption>sinarmulyo.com · September 2026</figcaption>
+        <figcaption>
+          sinarmulyo.com ·{" "}
+          {new Intl.DateTimeFormat(locale, {
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          }).format(Date.UTC(2026, 8, 1))}
+        </figcaption>
       </figure>
     );
   if (id === "02")
@@ -23,8 +32,8 @@ export function ProjectVisual({ id }: { id: string }) {
           <span>Compose Desktop</span>
           <span aria-hidden="true">↓</span>
           <div>
-            <span>Playback + lyrics</span>
-            <span>Playlist sync</span>
+            <span>{t.musicDiagram[0]}</span>
+            <span>{t.musicDiagram[1]}</span>
           </div>
           <span aria-hidden="true">↓</span>
           <div>
@@ -32,7 +41,7 @@ export function ProjectVisual({ id }: { id: string }) {
             <span>Supabase</span>
           </div>
         </div>
-        <figcaption>Hikalist architecture · Project README</figcaption>
+        <figcaption>{t.musicDiagram[2]}</figcaption>
       </figure>
     );
   return (
@@ -40,23 +49,23 @@ export function ProjectVisual({ id }: { id: string }) {
       <div className="caloris-flow">
         <div>
           <span className="mono">01</span>
-          <strong>Interface</strong>
+          <strong>{t.foodDiagram[0]}</strong>
           <small>Flutter + Riverpod</small>
         </div>
         <span aria-hidden="true">↓</span>
         <div>
           <span className="mono">02</span>
-          <strong>Local persistence</strong>
-          <small>SQLite cache + outbox</small>
+          <strong>{t.foodDiagram[1]}</strong>
+          <small>{t.foodDiagram[2]}</small>
         </div>
         <span aria-hidden="true">↓</span>
         <div>
           <span className="mono">03</span>
-          <strong>Synchronization</strong>
+          <strong>{t.foodDiagram[3]}</strong>
           <small>Supabase + PostgreSQL</small>
         </div>
       </div>
-      <figcaption>Caloris data flow · Project README</figcaption>
+      <figcaption>{t.foodDiagram[4]}</figcaption>
     </figure>
   );
 }

@@ -18,7 +18,7 @@ Open http://localhost:3000. For production use `pnpm build` then `pnpm start`.
 ```sh
 pnpm lint
 pnpm typecheck
-node --experimental-strip-types --test tests/github.test.ts tests/strap-geometry.test.ts
+node --experimental-strip-types --test tests/github.test.ts tests/strap-geometry.test.ts tests/languages.test.ts
 pnpm build
 ```
 
@@ -30,8 +30,10 @@ Deploy to a Node-compatible Next.js host. Set `NEXT_PUBLIC_SITE_URL` to the actu
 
 ## Edit content
 
-- `data/portfolio.ts`: profile, contact details, project copy and technology groups.
-- `components/sections.tsx`: section composition and copy.
+- `data/portfolio.ts` stores profile details, project links and technology groups.
+- `data/languages.ts` defines the supported languages, greeting sequence and translation schema. Each language has its own file under `data/locales/`.
+- `components/language.tsx` loads the selected dictionary on demand. English is the default. The browser remembers the choice in `ahkur-language` when local storage is available.
+- `components/sections.tsx` renders the translated portfolio sections.
 - `app/globals.css`: responsive layout and luminous design tokens.
 - `lib/github.ts`: cached public GitHub statistics, four-second timeout and dated fallback.
 - `public/images/`: owner-provided portraits and the actual Sinar Mulyo capture.

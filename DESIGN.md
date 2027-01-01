@@ -1,5 +1,9 @@
 # Ahmad Kurniawan portfolio
 
+## Welcome and language selection
+
+The opening uses a single centered greeting on graphite. The first and last phrases stay longer to frame the sequence. The panel lifts from the bottom edge to reveal the portfolio. A tap, click, scroll or Escape skips the sequence and Tab goes straight to keyboard navigation. The globe in the header opens a two-column list of native language names. The check marks the current choice. Arabic mirrors the layout while names, the technology marquee and email addresses retain their original direction.
+
 ## Identity and audience
 
 Ahmad Kurniawan, Full-Stack Developer, Lampung, Indonesia. A personal portfolio for engineering teams, recruiters, and collaborators. The supplied build brief is the design source; repository READMEs establish project facts.
