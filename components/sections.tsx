@@ -1,66 +1,62 @@
 import TechnologyWorkbench from "@/components/technology-workbench";
-import Image from "next/image";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
+import { siGithub } from "simple-icons";
 import { profile, projects, capabilities, socials } from "@/data/portfolio";
 import {
   HeroWords,
   SectionTitle,
   ReadingReveal,
-  ProjectStack,
   IdentityCard,
   CopyButton,
   GitHubNumbers,
+  StackLoop,
 } from "@/components/interactions";
+import { Portrait } from "@/components/portrait";
 import { ProjectVisual } from "@/components/project-visual";
 import { getGitHubStats } from "@/lib/github";
 
+function Availability() {
+  return <span className="availability">Available for projects</span>;
+}
+
 export function Hero() {
   return (
-    <section id="home" className="hero wrap" aria-labelledby="hero-heading">
-      <div className="hero-kicker mono">
-        <span>INDEPENDENT DEVELOPER</span>
-        <span>BASED IN LAMPUNG, ID</span>
-      </div>
-      <div className="hero-composition">
+    <section id="home" className="hero" aria-labelledby="hero-heading">
+      <div className="hero-composition wrap">
         <div className="hero-copy">
+          <Availability />
           <HeroWords />
+          <p className="hero-statement">
+            <strong>{profile.role}</strong> based in {profile.location}. <br />I
+            build apps for the web, mobile, and desktop.
+          </p>
           <div className="hero-actions">
             <a className="primary-action" href="#work">
-              View selected work <ArrowDown size={16} />
+              View my work <ArrowDown size={18} aria-hidden="true" />
             </a>
             <a
-              className="text-link"
+              className="github-link"
               href={profile.githubUrl}
               target="_blank"
               rel="noreferrer"
             >
-              GitHub <ArrowUpRight size={17} />
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={siGithub.path} />
+              </svg>
+              GitHub <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
         </div>
-        <div className="hero-photo">
-          <Image
-            src="/images/ahmad-cutout.png"
-            alt="Ahmad Kurniawan wearing a suit"
-            fill
-            priority
-            sizes="(max-width: 720px) 90vw, 54vw"
-          />
-          <span className="portrait-caption mono">
-            AHMAD KURNIAWAN
-            <br />
-            FULL-STACK DEVELOPER
-          </span>
-        </div>
+        <Portrait />
       </div>
-      <div className="hero-bottom mono">
-        <span>
-          <i className="status-dot" /> AVAILABLE FOR PROJECTS
-        </span>
-        <span className="hero-bottom-middle">WEB · MOBILE · DESKTOP</span>
-        <a href="#work">
-          SCROLL TO EXPLORE <ArrowDown size={14} />
-        </a>
+      <div className="wrap">
+        <StackLoop />
       </div>
     </section>
   );
@@ -71,18 +67,17 @@ export async function Proof() {
   return (
     <section className="proof wrap" aria-label="Public GitHub statistics">
       <div className="proof-intro">
-        <span className="eyebrow">BUILT IN THE OPEN</span>
         <a
           className="text-link"
           href={profile.githubUrl}
           target="_blank"
           rel="noreferrer"
         >
-          @{profile.github} <ArrowUpRight size={15} />
+          @{profile.github} <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <small>
           {result.source === "api"
-            ? "GitHub API · refreshed hourly"
+            ? "GitHub · refreshed hourly"
             : `GitHub snapshot · ${result.checkedAt}`}
         </small>
       </div>
@@ -92,82 +87,82 @@ export async function Proof() {
 }
 
 export function Work() {
+  const [featured, ...otherProjects] = projects;
   return (
     <section id="work" className="work wrap" aria-labelledby="work-heading">
       <div className="section-heading">
-        <div>
-          <p className="eyebrow">01 / SELECTED WORK</p>
-          <SectionTitle id="work-heading">Software in practice.</SectionTitle>
-        </div>
-        <p className="section-aside">
-          Different platforms.
-          <br />
-          The same attention to detail.
-        </p>
-      </div>
-      <ProjectStack>
-        {projects.slice(0, 3).map((project) => (
-          <article
-            className={`project project-${project.id}`}
-            key={project.id}
-            aria-labelledby={`project-${project.id}`}
-          >
-            <div className="project-info">
-              <div className="project-meta mono">
-                <span>/{project.id}</span>
-                <span>{project.category}</span>
-              </div>
-              <h3 id={`project-${project.id}`}>{project.title}</h3>
-              <p className="project-summary">{project.summary}</p>
-              <ReadingReveal>
-                <p className="project-detail">{project.detail}</p>
-              </ReadingReveal>
-              <ul
-                className="technology-tags"
-                aria-label="Project technologies and scope"
-              >
-                {project.technologies.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
-              <a
-                className="project-link"
-                href={project.href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`${project.linkLabel}: ${project.title}`}
-              >
-                {project.linkLabel}
-                <ArrowUpRight size={18} />
-              </a>
-              {project.note && <p className="project-note">{project.note}</p>}
-            </div>
-            <ProjectVisual id={project.id} />
-          </article>
-        ))}
-      </ProjectStack>
-      <article className="additional-work">
-        <span className="mono">/04</span>
-        <div>
-          <p className="eyebrow">{projects[3].category}</p>
-          <h3>TaskFlow</h3>
-        </div>
-        <div>
-          <p>{projects[3].detail}</p>
-          <p className="mono additional-tech">
-            {projects[3].technologies.join(" / ")}
-          </p>
-        </div>
+        <SectionTitle id="work-heading">Selected work</SectionTitle>
         <a
-          className="icon-link"
-          href={projects[3].href}
+          className="text-link"
+          href={`${profile.githubUrl}?tab=repositories`}
           target="_blank"
           rel="noreferrer"
-          aria-label="View TaskFlow repository"
         >
-          <ArrowUpRight size={24} />
+          All repositories <ArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </div>
+      <article className="featured" aria-labelledby="project-01">
+        <div className="project-info">
+          <p className="mono project-meta">
+            {featured.id} / {featured.category}
+          </p>
+          <h3 id="project-01">{featured.title}</h3>
+          <p className="project-detail">{featured.detail}</p>
+          <a
+            className="text-link"
+            href={featured.href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {featured.linkLabel} <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
+          <p className="project-note">{featured.note}</p>
+        </div>
+        <a
+          className="project-preview"
+          href={featured.href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Open ${featured.title} website`}
+        >
+          <ProjectVisual id={featured.id} />
         </a>
       </article>
+      {otherProjects.map((project) => (
+        <article
+          className="project-row"
+          key={project.id}
+          aria-labelledby={`project-${project.id}`}
+        >
+          <details>
+            <summary>
+              <span className="mono">{project.id}</span>
+              <h3 id={`project-${project.id}`}>{project.title}</h3>
+              <span className="project-summary">{project.summary}</span>
+              <Plus size={21} aria-hidden="true" />
+            </summary>
+            <div className="project-body">
+              <div>
+                <p className="mono project-meta">{project.category}</p>
+                <p className="project-detail">{project.detail}</p>
+                <p className="technology-tags">
+                  {project.technologies.join(" · ")}
+                </p>
+              </div>
+              {project.id !== "04" && <ProjectVisual id={project.id} />}
+            </div>
+          </details>
+          <a
+            className="icon-link"
+            href={project.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`View ${project.title} repository`}
+          >
+            <ArrowUpRight size={21} aria-hidden="true" />
+          </a>
+        </article>
+      ))}
     </section>
   );
 }
@@ -175,37 +170,29 @@ export function Work() {
 export function About() {
   return (
     <section id="about" className="about wrap" aria-labelledby="about-heading">
-      <div className="about-card">
-        <IdentityCard />
-      </div>
       <div className="about-copy">
-        <p className="eyebrow">02 / THE PERSON BEHIND THE CODE</p>
-        <SectionTitle id="about-heading">
-          Across platforms.
-          <br />
-          Close to the details.
-        </SectionTitle>
+        <SectionTitle id="about-heading">About me</SectionTitle>
         <ReadingReveal>
           <p className="about-lead">
-            I’m Ahmad, a full-stack developer based in Lampung, Indonesia. I
-            build web, mobile, and desktop software, including the services that
-            connect them.
+            I’m Ahmad, a developer from Lampung. I study {profile.education} and
+            build software with Next.js, Flutter, and Kotlin.
           </p>
           <p>
-            My current work centers on Next.js, Flutter, and Kotlin with Compose
-            Desktop. I’m interested in how software holds together: API
-            boundaries, local data, synchronization, and the small decisions
-            that make an interface work.
+            I’m especially interested in what happens when a connection drops.
+            In Hikalist, playlists sync when the network comes back. In Caloris,
+            you can keep a food diary offline.
           </p>
           <p>
-            Alongside building, I study {profile.education}. I also work with
-            Python automation and security tooling.
+            I also work with Rust and Blood, and write Python scripts for
+            automation and security research.
           </p>
         </ReadingReveal>
-        <div className="about-note mono">
-          <span>LAMPUNG, INDONESIA</span>
-          <span>OPEN TO COLLABORATION</span>
-        </div>
+        <a className="text-link" href="#contact">
+          Get in touch <ArrowDown size={17} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="about-card">
+        <IdentityCard />
       </div>
     </section>
   );
@@ -217,22 +204,12 @@ export function Capabilities() {
       className="capabilities wrap"
       aria-labelledby="capabilities-heading"
     >
-      <div>
-        <p className="eyebrow">03 / CAPABILITIES</p>
-        <SectionTitle id="capabilities-heading">
-          The work
-          <br />
-          underneath.
-        </SectionTitle>
-      </div>
+      <SectionTitle id="capabilities-heading">What I do</SectionTitle>
       <div className="capability-list">
-        {capabilities.map((item, i) => (
+        {capabilities.map((item) => (
           <article key={item.title}>
-            <span className="mono">0{i + 1}</span>
-            <div>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
           </article>
         ))}
       </div>
@@ -244,100 +221,41 @@ export function Stack() {
   return (
     <section
       id="stack"
-      className="stack-section"
+      className="stack-section wrap"
       aria-labelledby="stack-heading"
     >
-      <div className="wrap">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">04 / TECHNOLOGY</p>
-            <SectionTitle id="stack-heading">
-              A stack with purpose.
-            </SectionTitle>
-          </div>
-          <p className="section-aside">
-            Chosen for the problem.
-            <br />
-            Used across real projects.
-          </p>
-        </div>
-        <TechnologyWorkbench />
-      </div>
-    </section>
-  );
-}
-
-export function OpenSource() {
-  return (
-    <section className="open-source wrap" aria-labelledby="github-heading">
-      <div>
-        <p className="eyebrow">05 / OPEN SOURCE</p>
-        <h2 id="github-heading">The code is part of the story.</h2>
-        <p>
-          Read the implementation, follow a project, or look through what I’m
-          building next.
-        </p>
-      </div>
-      <a
-        className="outlined-action"
-        href={`${profile.githubUrl}?tab=repositories`}
-        target="_blank"
-        rel="noreferrer"
-      >
-        Browse repositories <ArrowUpRight size={18} />
-      </a>
+      <SectionTitle id="stack-heading">Tech stack</SectionTitle>
+      <TechnologyWorkbench />
     </section>
   );
 }
 
 export function Contact() {
   return (
-    <section
-      id="contact"
-      className="contact wrap"
-      aria-labelledby="contact-heading"
-    >
-      <p className="eyebrow">06 / GET IN TOUCH</p>
-      <div className="contact-title-row">
+    <section id="contact" className="contact" aria-labelledby="contact-heading">
+      <div className="wrap">
+        <Availability />
         <h2 id="contact-heading">
-          Have something
-          <br />
-          in mind<span>?</span>
-        </h2>
-        <a
-          className="contact-arrow"
-          href={`mailto:${profile.email}`}
-          aria-label="Email Ahmad Kurniawan"
-        >
-          <ArrowUpRight strokeWidth={1} />
-        </a>
-      </div>
-      <div className="contact-intro">
-        <p>
-          For a project, a role, or a conversation about software.
-          <br />
-          I’d like to hear what you’re working on.
-        </p>
-        <span className="mono">
-          <i className="status-dot" /> AVAILABLE FOR PROJECTS
-        </span>
-      </div>
-      <div className="contact-email">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <CopyButton value={profile.email} label="Copy email" />
-      </div>
-      <div className="socials">
-        {socials.map((s) => (
-          <a href={s.href} key={s.name} target="_blank" rel="noreferrer">
-            <span>{s.name}</span>
-            <ArrowUpRight size={18} />
+          <a href={`mailto:${profile.email}`}>
+            Let’s talk <ArrowUpRight strokeWidth={1.4} aria-hidden="true" />
           </a>
-        ))}
-        <div className="discord-contact">
-          <span>
-            Discord <small>{profile.discord}</small>
-          </span>
-          <CopyButton value={profile.discord} label="Copy Discord username" />
+        </h2>
+        <div className="contact-email">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <CopyButton value={profile.email} label="Copy email" />
+        </div>
+        <div className="socials">
+          {socials.map((s) => (
+            <a href={s.href} key={s.name} target="_blank" rel="noreferrer">
+              {s.name} <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          ))}
+          <div className="discord-contact">
+            <span>
+              Discord <small>{profile.discord}</small>
+            </span>
+            <CopyButton value={profile.discord} label="Copy Discord username" />
+          </div>
         </div>
       </div>
     </section>
@@ -347,12 +265,11 @@ export function Contact() {
 export function Footer() {
   return (
     <footer className="footer wrap">
-      <span>{profile.name}</span>
-      <span className="mono">
-        © {new Date().getFullYear()} · LAMPUNG, INDONESIA
+      <span>
+        © {new Date().getFullYear()} {profile.name}
       </span>
       <a href="#home">
-        Back to top <ArrowUpRight size={15} />
+        Back to top <ArrowUp size={16} aria-hidden="true" />
       </a>
     </footer>
   );

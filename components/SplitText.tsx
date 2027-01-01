@@ -101,6 +101,9 @@ const SplitText: React.FC<SplitTextProps> = ({
       };
       const splitInstance = new GSAPSplitText(el, {
         type: splitType,
+        tag: "span",
+        // The hero heading already names both lines as one accessible name.
+        aria: el.closest("h1[aria-label]") ? "hidden" : "auto",
         smartWrap: true,
         autoSplit: splitType === "lines",
         linesClass: "split-line",

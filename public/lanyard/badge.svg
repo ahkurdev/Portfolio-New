@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1000" viewBox="0 0 720 1000">
+  <defs>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#06070a" stop-opacity=".74"/>
+      <stop offset=".26" stop-color="#101116" stop-opacity="0"/>
+      <stop offset=".66" stop-color="#101116" stop-opacity="0"/>
+      <stop offset="1" stop-color="#06070a" stop-opacity=".54"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2=".45">
+      <stop stop-color="#fdfdfd"/>
+      <stop offset=".55" stop-color="#ececef"/>
+      <stop offset="1" stop-color="#d6d7db"/>
+    </linearGradient>
+    <linearGradient id="arc">
+      <stop stop-color="#fff" stop-opacity=".2"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".24"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#shade)" d="M0 0h720v660H0z"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="44" y="84" font-size="49" letter-spacing="-3.2" font-weight="700">ahkur<tspan font-weight="400">dev.</tspan></text>
+    <text x="671" y="80" text-anchor="end" font-size="29" letter-spacing="2.2">LAMPUNG, ID</text>
+  </g>
+  <path d="M-20 602Q430 658 750 373" fill="none" stroke="url(#arc)" stroke-width="2"/>
+  <circle cx="593" cy="489" r="9" fill="#fff"/>
+  <circle cx="593" cy="489" r="19" fill="#fff" fill-opacity=".16"/>
+  <path fill="url(#paper)" d="M0 652h720v348H0z"/>
+  <g fill="#111216" font-family="Arial, Helvetica, sans-serif">
+    <text x="43" y="760" font-weight="700" font-size="88" letter-spacing="-4.8">Ahmad<tspan x="43" dy="82">Kurniawan</tspan></text>
+    <text x="47" y="937" font-size="41" letter-spacing="-1">Full-Stack Developer</text>
+  </g>
+  <g transform="translate(605 788) rotate(-24)" stroke="#15161a" stroke-width="4.5" fill="none">
+    <circle r="55"/>
+    <ellipse rx="24" ry="55"/>
+    <path d="M-47 -28h94M-47 28h94M-55 0H55"/>
+    <ellipse rx="82" ry="15"/>
+    <circle cx="74" cy="6" r="6" fill="#15161a"/>
+  </g>
+  <rect x="2" y="2" width="716" height="996" rx="36" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="4"/>
+</svg>

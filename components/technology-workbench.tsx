@@ -1,13 +1,12 @@
 "use client";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { stack, profile } from "@/data/portfolio";
+import { ArrowRight } from "lucide-react";
+import { stack } from "@/data/portfolio";
 import { useMotionPreference } from "@/hooks/use-motion-preference";
-import { StackLoop } from "@/components/interactions";
 import TechIcon from "@/components/tech-icon";
 const descriptions = [
-  "The languages I use across web, mobile, desktop, and scripting.",
+  "Languages I use for web, mobile, desktop, and systems programming.",
   "The building blocks behind my interfaces and application runtime.",
   "Relational and document databases, cloud services, and data processing.",
   "Python tools for network work, HTTP requests, parsing, SSH, and packaging.",
@@ -18,6 +17,15 @@ export default function TechnologyWorkbench() {
   const reduced = useMotionPreference();
   return (
     <div className="technology-workbench">
+      <noscript>
+        {stack.map((group) => (
+          <p key={group.category}>
+            <strong>{group.category}</strong>
+            <br />
+            {group.items.join(", ")}
+          </p>
+        ))}
+      </noscript>
       <div
         className="technology-picker"
         role="group"
@@ -32,7 +40,7 @@ export default function TechnologyWorkbench() {
           >
             <span className="mono">0{index + 1}</span>
             <span>{group.category}</span>
-            <ArrowUpRight size={18} />
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -46,12 +54,6 @@ export default function TechnologyWorkbench() {
         }
         transition={{ duration: 0.4 }}
       >
-        <div className="technology-detail-top">
-          <span className="eyebrow">MY TOOLKIT / 0{selected + 1}</span>
-          <span className="mono">
-            {stack[selected].items.length} TECHNOLOGIES
-          </span>
-        </div>
         <h3>{stack[selected].category}</h3>
         <p>{descriptions[selected]}</p>
         <ul className="technology-pieces">
@@ -62,19 +64,10 @@ export default function TechnologyWorkbench() {
             </li>
           ))}
         </ul>
-        <a
-          href={`${profile.githubUrl}?tab=repositories`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          SEE MY REPOSITORIES
-          <ArrowUpRight size={16} />
-        </a>
       </motion.div>
-      <div className="technology-rail">
-        <span className="eyebrow">ACROSS THE STACK</span>
-        <StackLoop />
-      </div>
+      <span className="sr-only" role="status">
+        {stack[selected].category}, {stack[selected].items.join(", ")}
+      </span>
     </div>
   );
 }

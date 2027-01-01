@@ -7,7 +7,6 @@ import {
   About,
   Capabilities,
   Stack,
-  OpenSource,
   Contact,
   Footer,
 } from "@/components/sections";
@@ -21,6 +20,7 @@ export default function Page() {
       <Navigation />
       <main id="main">
         <Hero />
+        <Work />
         <Suspense
           fallback={
             <div className="proof wrap" role="status">
@@ -30,11 +30,9 @@ export default function Page() {
         >
           <Proof />
         </Suspense>
-        <Work />
         <About />
         <Capabilities />
         <Stack />
-        <OpenSource />
         <Contact />
       </main>
       <Footer />

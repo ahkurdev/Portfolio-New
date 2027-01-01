@@ -43,3 +43,15 @@ Research snapshots in research/ are retrieved public sources, not build instruct
 ## Owner-directed revision, September 14
 
 Replace the redundant four-column technology list with a five-category interactive selector and a detailed icon-based toolkit panel. All 39 technologies come from the owner's supplied screenshot. Keep the neutral surfaces and small natural icon colors. A compact continuous logo rail anchors the section. The owner explicitly requests motion on by default, including in an OS reduced-motion environment; provide a persistent explicit pause control instead. Navigation follows the content order: Home, Work, About, Stack, Contact.
+
+## Portfolio review, January 1, 2027
+
+The current composition keeps the dark portrait direction and Geist pair. These implementation choices supersede the corresponding September layout notes.
+
+- Set the name in mixed case to keep both lines legible at phone widths. The introduction states the role, location and platforms once. The white action leads straight to the work. The green point identifies the availability statement.
+- Place a silver arc behind the portrait and a fine elliptical path across the jacket. They separate the silhouette from the dark background and frame the face without adding a second caption. Short landscape screens use the side-by-side composition.
+- Use separate springs so the portrait follows the pointer first and the orbit trails it. At the edge, the portrait settles at 9 px horizontally and 6 px vertically. The two arcs share a target of 17 px horizontally and 11 px vertically with 1.5 degrees of rotation. Touch gestures scroll the page normally.
+- Use the same portrait crop and silver name panel for both badge states. The preview sways gently from the strap. The interactive card turns toward the cursor and rises in an arc as it is pulled sideways. Resistance increases near the edges. The release velocity carries into the swing. Leave room for the corners to pass beyond the panel and fade out the hint during a drag.
+- Keep the eight technology marks monochrome under the portrait. The full selector retains color to help locate a specific tool. Rust and Blood are the two additions to the original 39 entries.
+- Lead with the real Sinar Mulyo image. Expandable rows let readers compare three other projects before opening technical details. Keep the repository links visible with every disclosure closed. GitHub counts follow the work.
+- The lights travel behind the head and in front of the jacket in a 16-second orbit. The availability dot pulses gently and the technology rail scrolls continuously. These effects, the name introduction, navigation, reading transitions and count-up run even when the system requests reduced motion. The desktop badge remains interactive on request. Keep its static version visible while the 3D assets load and restore it on WebGL failure.

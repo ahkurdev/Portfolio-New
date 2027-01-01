@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="100" viewBox="0 0 480 100">
+  <defs>
+    <linearGradient id="ribbon" x2="0" y2="1">
+      <stop stop-color="#08080a"/>
+      <stop offset=".13" stop-color="#38383c"/>
+      <stop offset=".86" stop-color="#19191c"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </linearGradient>
+    <pattern id="weave" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0l6 6" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h480v100H0z" fill="url(#ribbon)"/>
+  <path d="M0 0h480v100H0z" fill="url(#weave)"/>
+  <path d="M0 7h480M0 93h480" stroke="#aaa" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 4"/>
+  <g id="orbit" transform="translate(120 50) rotate(-24)" stroke="#dddee2" stroke-width="4" fill="none">
+    <circle r="24"/>
+    <ellipse rx="40" ry="8"/>
+  </g>
+  <use href="#orbit" x="240"/>
+</svg>

@@ -1,5 +1,6 @@
 import {
   Code2,
+  Droplet,
   Coffee,
   Network,
   Globe,
@@ -11,6 +12,7 @@ import {
 import {
   siJavascript,
   siTypescript,
+  siRust,
   siKotlin,
   siPython,
   siC,
@@ -45,6 +47,7 @@ import {
 const brands: Record<string, SimpleIcon> = {
   JavaScript: siJavascript,
   TypeScript: siTypescript,
+  Rust: siRust,
   Kotlin: siKotlin,
   Python: siPython,
   C: siC,
@@ -76,6 +79,7 @@ const brands: Record<string, SimpleIcon> = {
   Docker: siDocker,
 };
 const utilityIcons = {
+  Blood: Droplet,
   Java: Coffee,
   "REST API": Network,
   Scapy: Network,
@@ -85,7 +89,13 @@ const utilityIcons = {
   PyInstaller: Package,
   "VS Code": Braces,
 };
-export default function TechIcon({ name }: { name: string }) {
+export default function TechIcon({
+  name,
+  monochrome = false,
+}: {
+  name: string;
+  monochrome?: boolean;
+}) {
   const icon = brands[name];
   if (icon)
     return (
@@ -94,24 +104,37 @@ export default function TechIcon({ name }: { name: string }) {
         width="23"
         height="23"
         viewBox="0 0 24 24"
-        style={{
-          fill:
-            icon.hex === "000000" || ["GitHub", "Pandas", "Lua"].includes(name)
-              ? "#d7d7df"
-              : `#${icon.hex}`,
-          filter: "saturate(.8)",
-        }}
+        style={
+          monochrome
+            ? undefined
+            : {
+                fill:
+                  icon.hex === "000000" ||
+                  ["GitHub", "Pandas", "Lua"].includes(name)
+                    ? "#d7d7df"
+                    : `#${icon.hex}`,
+                filter: "saturate(.8)",
+              }
+        }
       >
         <path d={icon.path} />
       </svg>
     );
   const Icon = utilityIcons[name as keyof typeof utilityIcons] || Code2;
+  const color = monochrome
+    ? "currentColor"
+    : name === "Blood"
+      ? "#ff6b72"
+      : name === "VS Code"
+        ? "#46a8dd"
+        : "#b7b3d9";
   return (
     <Icon
       aria-hidden="true"
       size={23}
       strokeWidth={1.6}
-      color={name === "VS Code" ? "#46a8dd" : "#b7b3d9"}
+      color={color}
+      fill={name === "Blood" ? color : "none"}
     />
   );
 }

@@ -38,22 +38,22 @@ export const projects: Project[] = [
   {
     id: "01",
     title: "Pekon Sinar Mulyo",
-    category: "WEB / PUBLIC INFORMATION",
-    summary: "A place for a village to tell its story.",
+    category: "Public website",
+    summary: "Village information website",
     detail:
-      "A public profile platform bringing Pekon information, government pages, news, a gallery, demographics, and local potential into one website.",
+      "A village website where residents can find local news, government information, population data, and photos from Pekon Sinar Mulyo.",
     technologies: ["Village profile", "Public information", "Content platform"],
     href: "https://sinarmulyo.com",
     linkLabel: "Visit live site",
-    note: "Live website. Some published content is marked as examples pending confirmation.",
+    note: "The site labels some entries as sample content.",
   },
   {
     id: "02",
     title: "Hikalist",
-    category: "DESKTOP / MUSIC",
-    summary: "Music, with a home on your desktop.",
+    category: "Desktop / Music",
+    summary: "Windows music player with offline playlists",
     detail:
-      "A standalone Windows music player with streaming, synchronized lyrics, offline downloads, and collaborative playlists. Local SQLite storage and Supabase sync keep playlist changes moving when connectivity returns.",
+      "Stream music with synced lyrics or download tracks for later. Hikalist saves playlist edits in SQLite and syncs them through Supabase when you reconnect.",
     technologies: ["Kotlin", "Compose Desktop", "SQLite", "Supabase", "FFmpeg"],
     href: "https://github.com/ahkurdev/Hikalist",
     linkLabel: "View repository",
@@ -61,10 +61,10 @@ export const projects: Project[] = [
   {
     id: "03",
     title: "Caloris",
-    category: "MOBILE / HEALTH TRACKING",
-    summary: "Everyday tracking. Thoughtful architecture.",
+    category: "Mobile / Health tracking",
+    summary: "Food and activity tracker for mobile",
     detail:
-      "Food, water, weight, activity, and reminders in a Flutter app. Riverpod separates interface and data logic; a per-user SQLite cache and mutation outbox support offline food diaries. Food-photo estimates stay editable before confirmation.",
+      "Log meals, water, weight, and activity in Flutter. You can correct estimates from food photos before saving. A local SQLite outbox queues edits while you’re offline.",
     technologies: ["Flutter", "Riverpod", "Supabase", "PostgreSQL", "SQLite"],
     href: "https://github.com/ahkurdev/Calories",
     linkLabel: "View repository",
@@ -72,10 +72,10 @@ export const projects: Project[] = [
   {
     id: "04",
     title: "TaskFlow",
-    category: "WEB / REAL-TIME SYSTEMS",
-    summary: "A Kanban board with a Go backend.",
+    category: "Web / Real-time systems",
+    summary: "Real-time Kanban board with a Go backend",
     detail:
-      "Boards, lists, and draggable cards backed by ownership-scoped APIs, transactional reordering, and WebSocket updates across open clients.",
+      "Drag cards between lists and see the change across open clients. The Go API checks board ownership and saves reordered cards in a single transaction.",
     technologies: ["Go", "React", "TypeScript", "PostgreSQL", "WebSocket"],
     href: "https://github.com/ahkurdev/TaskFlow",
     linkLabel: "View repository",
@@ -88,6 +88,8 @@ export const stack = [
     items: [
       "JavaScript",
       "TypeScript",
+      "Rust",
+      "Blood",
       "Kotlin",
       "Python",
       "Java",

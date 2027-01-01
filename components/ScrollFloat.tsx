@@ -20,7 +20,7 @@ export default function ScrollFloat({
     const context = gsap.context(() => {
       gsap.fromTo(
         ref.current,
-        { y: 36 },
+        { y: 10 },
         {
           y: 0,
           duration: 0.7,

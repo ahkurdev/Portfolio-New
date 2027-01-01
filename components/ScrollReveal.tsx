@@ -14,7 +14,7 @@ export default function ScrollReveal({ children }: { children: ReactNode }) {
     const context = gsap.context(() => {
       gsap.fromTo(
         ref.current,
-        { y: 24 },
+        { y: 12 },
         {
           y: 0,
           ease: "none",

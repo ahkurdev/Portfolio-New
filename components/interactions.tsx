@@ -2,16 +2,19 @@
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useInView } from "motion/react";
+import {
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+  type MotionStyle,
+} from "motion/react";
 import { useMotionPreference as useReducedMotion } from "@/hooks/use-motion-preference";
-import { Check, Copy, Menu, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Hand, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SplitText from "@/components/SplitText";
-import BlurText from "@/components/BlurText";
-import RotatingText from "@/components/RotatingText";
 import ScrollFloat from "@/components/ScrollFloat";
 import ScrollReveal from "@/components/ScrollReveal";
-import ScrollStack from "@/components/ScrollStack";
 import GooeyNav from "@/components/GooeyNav";
 import LogoLoop from "@/components/LogoLoop";
 import ClickSpark from "@/components/ClickSpark";
@@ -20,23 +23,72 @@ import { motionTokens } from "@/lib/motion";
 import { profile, projects } from "@/data/portfolio";
 
 import type { GitHubStats } from "@/lib/github";
-import {
-  siNextdotjs,
-  siReact,
-  siTypescript,
-  siFlutter,
-  siKotlin,
-  siSupabase,
-} from "simple-icons";
+import TechIcon from "@/components/tech-icon";
 
 const Lanyard = dynamic(() => import("@/components/Lanyard"), {
   ssr: false,
-  loading: () => (
-    <div className="lanyard-loading" role="status">
-      Loading interactive card…
-    </div>
-  ),
 });
+const trackingSpring = {
+  stiffness: 225,
+  damping: 21,
+  mass: 0.8,
+  restDelta: 0.001,
+  restSpeed: 0.005,
+};
+const orbitSpring = { ...trackingSpring, stiffness: 110, damping: 15 };
+
+export function PortraitMotion({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const portraitX = useSpring(x, trackingSpring);
+  const portraitY = useSpring(y, trackingSpring);
+  const orbitX = useSpring(x, orbitSpring);
+  const orbitY = useSpring(y, orbitSpring);
+  useEffect(() => {
+    // The portrait itself is pointer-transparent so the links stay clickable.
+    const hero = ref.current?.closest<HTMLElement>(".hero");
+    if (!hero) return;
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const bounds = hero.getBoundingClientRect();
+      x.set(((event.clientX - bounds.left) / bounds.width) * 2 - 1);
+      y.set(((event.clientY - bounds.top) / bounds.height) * 2 - 1);
+    };
+    const center = () => {
+      x.set(0);
+      y.set(0);
+    };
+    hero.addEventListener("pointermove", follow);
+    hero.addEventListener("pointerleave", center);
+    hero.addEventListener("pointercancel", center);
+    window.addEventListener("blur", center);
+    return () => {
+      hero.removeEventListener("pointermove", follow);
+      hero.removeEventListener("pointerleave", center);
+      hero.removeEventListener("pointercancel", center);
+      window.removeEventListener("blur", center);
+    };
+  }, [x, y]);
+
+  return (
+    <motion.div
+      ref={ref}
+      className="portrait"
+      style={
+        {
+          "--look-x": portraitX,
+          "--look-y": portraitY,
+          "--orbit-x": orbitX,
+          "--orbit-y": orbitY,
+        } as MotionStyle
+      }
+    >
+      {children}
+    </motion.div>
+  );
+}
+
 const navItems = ["Home", "Work", "About", "Stack", "Contact"].map((label) => ({
   label,
   href: `#${label.toLowerCase()}`,
@@ -51,17 +103,41 @@ export function Navigation() {
       .map((item) => document.getElementById(item.href.slice(1)))
       .filter((el): el is HTMLElement => !!el);
     const update = () => {
-      const current = sections
-        .filter(
-          (el) => el.getBoundingClientRect().top <= window.innerHeight * 0.45,
-        )
-        .sort((a, b) => b.offsetTop - a.offsetTop)[0];
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
+      const current = atEnd
+        ? sections.at(-1)
+        : sections.findLast(
+            (el) => el.getBoundingClientRect().top <= window.innerHeight * 0.4,
+          );
       if (current) setActive(current.id);
     };
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     update();
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (e: Event) => {
+      if (e.target instanceof Element && !e.target.closest(".site-header"))
+        setOpen(false);
+    };
+    const wide = window.matchMedia("(min-width: 760px)");
+    const close = () => setOpen(false);
+    wide.addEventListener("change", close);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      wide.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [open]);
   return (
     <header
       className="site-header"
@@ -73,7 +149,12 @@ export function Navigation() {
       }}
     >
       <div className="header-inner wrap">
-        <a href="#home" className="wordmark" aria-label="Ahmad Kurniawan home">
+        <a
+          href="#home"
+          className="wordmark"
+          aria-label="Ahmad Kurniawan home"
+          onClick={() => setOpen(false)}
+        >
           ahkur<span>dev</span>
           <span className="wordmark-period">.</span>
         </a>
@@ -95,7 +176,7 @@ export function Navigation() {
           />
         </div>
         <a className="header-contact" href={`mailto:${profile.email}`}>
-          Let’s talk <span aria-hidden="true">↗</span>
+          Let’s talk <ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </div>
     </header>
@@ -103,62 +184,29 @@ export function Navigation() {
 }
 
 export function HeroWords() {
-  const reduced = useReducedMotion();
   return (
-    <>
-      <div className="hero-role">
-        <span className="role-line" aria-hidden="true" />
-        <span>{profile.role}</span>
-      </div>
-      <h1 id="hero-heading">
-        <SplitText
-          text="AHMAD"
-          tag="span"
-          textAlign="left"
-          delay={22}
-          duration={motionTokens.slow}
-          from={{ y: 18, opacity: 1 }}
-          to={{ y: 0, opacity: 1 }}
-        />
-        <SplitText
-          text="KURNIAWAN"
-          tag="span"
-          textAlign="left"
-          delay={18}
-          duration={motionTokens.slow}
-          from={{ y: 18, opacity: 1 }}
-          to={{ y: 0, opacity: 1 }}
-        />
-      </h1>
-      <div className="hero-discipline mono">
-        <span className="discipline-prefix">BUILDING /</span>
-        <RotatingText
-          texts={[
-            "WEB SYSTEMS",
-            "MOBILE APPLICATIONS",
-            "DESKTOP SOFTWARE",
-            "WEB · MOBILE · DESKTOP",
-          ]}
-          auto={!reduced}
-          loop={false}
-          rotationInterval={1450}
-          splitBy="lines"
-          transition={{
-            duration: motionTokens.normal,
-            ease: motionTokens.ease,
-          }}
-          mainClassName="rotating-discipline"
-        />
-      </div>
-      <BlurText
-        text="I build software for the web, mobile, and desktop. Thoughtful interfaces. Systems that hold together."
-        className="hero-statement"
-        delay={12}
-        stepDuration={motionTokens.fast}
-        animationFrom={{ filter: "blur(2px)", opacity: 1, y: 3 }}
-        animationTo={[{ filter: "blur(0px)", opacity: 1, y: 0 }]}
+    <h1 id="hero-heading" aria-label={profile.name}>
+      <SplitText
+        text="Ahmad"
+        tag="span"
+        rootMargin="0px"
+        textAlign="left"
+        delay={22}
+        duration={motionTokens.slow}
+        from={{ y: 18, opacity: 1 }}
+        to={{ y: 0, opacity: 1 }}
       />
-    </>
+      <SplitText
+        text="Kurniawan"
+        tag="span"
+        rootMargin="0px"
+        textAlign="left"
+        delay={18}
+        duration={motionTokens.slow}
+        from={{ y: 18, opacity: 1 }}
+        to={{ y: 0, opacity: 1 }}
+      />
+    </h1>
   );
 }
 
@@ -173,9 +221,6 @@ export function SectionTitle({
 }
 export function ReadingReveal({ children }: { children: ReactNode }) {
   return <ScrollReveal>{children}</ScrollReveal>;
-}
-export function ProjectStack({ children }: { children: ReactNode }) {
-  return <ScrollStack>{children}</ScrollStack>;
 }
 
 function StatNumber({ value }: { value: number }) {
@@ -201,7 +246,10 @@ export function GitHubNumbers({ stats }: { stats: GitHubStats }) {
     <div className="stat-list">
       {[
         [stats.public_repos, "Public repositories"],
-        [stats.followers, "GitHub followers"],
+        [
+          stats.followers,
+          stats.followers === 1 ? "GitHub follower" : "GitHub followers",
+        ],
         [projects.length, "Selected projects"],
       ].map(([value, label]) => (
         <div key={label}>
@@ -264,53 +312,35 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 const loopIcons = [
-  siNextdotjs,
-  siReact,
-  siTypescript,
-  siFlutter,
-  siKotlin,
-  siSupabase,
+  "Next.js",
+  "React",
+  "TypeScript",
+  "Rust",
+  "Blood",
+  "Flutter",
+  "Kotlin",
+  "Supabase",
 ];
-const loopLogos = loopIcons.map((icon) => ({
+const loopLogos = loopIcons.map((name) => ({
   node: (
     <span className="tech-wordmark">
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        style={{
-          fill: icon === siNextdotjs ? "#eee" : `#${icon.hex}`,
-          filter: "saturate(.65)",
-        }}
-      >
-        <path d={icon.path} />
-      </svg>
-      {icon.title}
+      <TechIcon name={name} monochrome />
+      {name}
     </span>
   ),
-  title: icon.title,
+  title: name,
 }));
 export function StackLoop() {
-  const reduced = useReducedMotion();
   return (
     <div className="stack-loop">
       <div className="stack-loop-track">
-        {reduced ? (
-          <div className="static-logos">
-            {loopLogos.map((logo) => (
-              <span key={logo.title}>{logo.node}</span>
-            ))}
-          </div>
-        ) : (
-          <LogoLoop
-            logos={loopLogos}
-            speed={30}
-            logoHeight={34}
-            gap={64}
-            ariaLabel="Core technologies"
-          />
-        )}
+        <LogoLoop
+          logos={loopLogos}
+          speed={30}
+          logoHeight={34}
+          gap={64}
+          ariaLabel="Core technologies"
+        />
       </div>
     </div>
   );
@@ -318,37 +348,26 @@ export function StackLoop() {
 function StaticIdentity() {
   return (
     <div className="identity-static">
-      <div className="lanyard-strap" aria-hidden="true">
-        <span>AHKURDEV / ENGINEERING</span>
-      </div>
+      <div className="lanyard-strap" aria-hidden="true" />
+      <div className="badge-clip" aria-hidden="true" />
       <div className="identity-badge">
-        <div className="badge-clip" aria-hidden="true" />
-        <div className="badge-top mono">
-          <span>AHKURDEV</span>
-          <span>ID / 01</span>
-        </div>
-        <div className="badge-photo">
-          <Image
-            src="/images/ahmad-portrait.jpeg"
-            alt="Portrait of Ahmad Kurniawan"
-            fill
-            sizes="280px"
-          />
-        </div>
-        <div className="badge-details">
-          <strong>
-            Ahmad
-            <br />
-            Kurniawan
-          </strong>
-          <span className="mono">FULL-STACK DEVELOPER</span>
-        </div>
-        <div className="badge-footer mono">
-          <span>LAMPUNG / INDONESIA</span>
-          <span>↗</span>
-        </div>
+        <Image
+          src="/images/ahmad-portrait.jpeg"
+          alt={`${profile.name}, ${profile.role} in ${profile.location}`}
+          width={1440}
+          height={1440}
+          sizes="340px"
+        />
       </div>
     </div>
+  );
+}
+
+function CardStatus({ children }: { children: ReactNode }) {
+  return (
+    <p className="card-status" role="status">
+      {children}
+    </p>
   );
 }
 
@@ -364,36 +383,76 @@ class LanyardBoundary extends Component<
     return this.state.failed ? (
       <>
         <StaticIdentity />
-        <p role="status">
-          Interactive view unavailable. Your profile card is shown above.
-        </p>
+        <CardStatus>3D is unavailable in this browser.</CardStatus>
       </>
     ) : (
       this.props.children
     );
   }
 }
+
+function InteractiveIdentity() {
+  const [state, setState] = useState<"loading" | "ready" | "unavailable">(
+    "loading",
+  );
+  useEffect(() => {
+    if (state !== "loading") return;
+    const timeout = window.setTimeout(() => setState("unavailable"), 12000);
+    return () => window.clearTimeout(timeout);
+  }, [state]);
+  return (
+    <>
+      {state !== "ready" && <StaticIdentity />}
+      {state !== "unavailable" && (
+        <div className="lanyard-canvas" data-ready={state === "ready"}>
+          <Lanyard
+            onReady={() => setState("ready")}
+            onUnavailable={() => setState("unavailable")}
+          />
+        </div>
+      )}
+      <CardStatus>
+        {state === "ready" ? (
+          <>
+            <Hand aria-hidden="true" size={17} />
+            Drag to swing
+          </>
+        ) : state === "loading" ? (
+          "Loading interactive card…"
+        ) : (
+          "3D is unavailable in this browser."
+        )}
+      </CardStatus>
+    </>
+  );
+}
+
 export function IdentityCard() {
   const [interactive, setInteractive] = useState(false);
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
+  useEffect(() => {
+    if (!interactive) return;
+    const desktop = window.matchMedia(
+      "(min-width: 1050px), (any-pointer: fine)",
+    );
+    const close = () => setInteractive(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    };
+    desktop.addEventListener("change", close);
+    window.addEventListener("keydown", escape);
+    return () => {
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [interactive]);
   return (
     <div ref={ref} className="identity-scene">
       {interactive && !reduced && inView ? (
         <LanyardBoundary>
-          <div
-            className="lanyard-canvas"
-            aria-label="Interactive portrait card"
-          >
-            <Lanyard
-              frontImage="/images/ahmad-portrait.jpeg"
-              backImage="/images/ahmad-portrait.jpeg"
-            />
-          </div>
-          <p className="lanyard-caption">
-            Ahmad Kurniawan · Full-Stack Developer
-          </p>
+          <InteractiveIdentity />
         </LanyardBoundary>
       ) : (
         <StaticIdentity />
@@ -402,9 +461,20 @@ export function IdentityCard() {
         <Button
           variant="ghost"
           className="identity-toggle"
+          data-interactive={interactive}
+          aria-label={
+            interactive ? "Close interactive view" : "Try interactive card"
+          }
           onClick={() => setInteractive(!interactive)}
         >
-          {interactive ? "Show static card" : "Try interactive card"}
+          {interactive ? (
+            <X aria-hidden="true" />
+          ) : (
+            <>
+              <Hand aria-hidden="true" />
+              Try interactive card
+            </>
+          )}
         </Button>
       )}
     </div>

@@ -18,7 +18,7 @@ Open http://localhost:3000. For production use `pnpm build` then `pnpm start`.
 ```sh
 pnpm lint
 pnpm typecheck
-node --experimental-strip-types --test tests/github.test.ts
+node --experimental-strip-types --test tests/github.test.ts tests/strap-geometry.test.ts
 pnpm build
 ```
 
@@ -35,7 +35,7 @@ Deploy to a Node-compatible Next.js host. Set `NEXT_PUBLIC_SITE_URL` to the actu
 - `app/globals.css`: responsive layout and luminous design tokens.
 - `lib/github.ts`: cached public GitHub statistics, four-second timeout and dated fallback.
 - `public/images/`: owner-provided portraits and the actual Sinar Mulyo capture.
-- `research/`: source snapshots used to substantiate project descriptions.
+- `components/portrait.tsx`: original portrait with layered SVG lighting.
 - `DESIGN.md`: typography, palette, composition, motion and rationale.
 
 Hikalist and Caloris use labelled architecture diagrams because no verified application screenshots were supplied. Sinar Mulyo's published example content is explicitly disclosed. Do not replace diagrams with invented interfaces or imply unverified adoption.
@@ -47,35 +47,26 @@ React Bits source is installed locally and adapted to this design:
 | Component    | Purpose / adaptation                                                              |
 | ------------ | --------------------------------------------------------------------------------- |
 | SplitText    | One-time name introduction, visible server text, scoped GSAP cleanup              |
-| BlurText     | Brief statement introduction; static under reduced motion                         |
-| RotatingText | Short discipline sequence that settles, no endless hero carousel                  |
 | GooeyNav     | Restrained animated active marker over native anchor links                        |
 | ScrollFloat  | Small heading translation, no hidden headings                                     |
 | ScrollReveal | Gentle reading entry, visible text without JavaScript                             |
-| ScrollStack  | Native sticky desktop chapters; normal mobile/reduced-motion flow                 |
-| LogoLoop     | Curated technology logos, pause control and static reduced-motion layout          |
+| LogoLoop     | Eight technology logos scroll continuously below the introduction                 |
 | ClickSpark   | Short clipboard feedback; animation frames run only during a click                |
-| Lanyard      | Opt-in lazy desktop 3D identity card; static mobile/reduced-motion/error fallback |
+| Lanyard      | Draggable 3D badge with a gently swaying CSS fallback on mobile or WebGL failure   |
 
 Motion Primitives AnimatedNumber introduces real repository/follower counts. Base UI-backed shadcn Button supplies shared action styling. Native anchors preserve keyboard navigation and browser scrolling. Clipboard failure produces actionable feedback; contact details remain selectable.
 
-The full 3D dependency graph is dynamically imported only after the visitor requests the interactive card. Leaving the viewport unmounts the scene. No scroll replacement library runs globally. Local variable fonts avoid third-party font requests.
+The card loads its 3D dependencies on demand. Narrow windows support the interactive card when a mouse or another fine pointer is available. Drag the badge to swing it. Release it while moving to carry the momentum through the swing. Press Escape or use the close button to return to the preview. Both versions share the artwork in `public/lanyard/badge.svg` and `public/lanyard/strap.svg`. Leaving the viewport unmounts the scene. Local variable fonts avoid third-party font requests.
 
 ## Sources and attribution
 
 See THIRD_PARTY_NOTICES.md. Personal photographs were supplied by the owner. Public GitHub data is fetched hourly on the server and falls back to the dated research snapshot.
 
-## September 14 update
+## Technology and motion
 
-The owner requested motion to start automatically. The shared motion store now defaults to full motion and remembers an explicit pause with `portfolio-motion-v2`. The header exposes Motion on/off. The logo rail runs continuously, including while hovered; its dedicated pause button is still available. Old OS-level CSS overrides no longer cancel an explicit full-motion choice. GSAP headings, split text, Motion components and the logo loop share the same preference.
+The technology selector contains the original 39 items plus Rust and Blood. The five groups include 11 languages and 30 other technologies. Rust uses Simple Icons. Blood uses a Lucide droplet as a visual cue. The introduction shows a subset of eight technologies. Navigation follows Home, Work, About, Stack, Contact.
 
-The technology selector now contains all 39 items in the owner's supplied image across Languages, Frameworks & Runtime, Data & Cloud, Security & Scripting, and Tools. Most items use Simple Icons brand marks; Java, VS Code and the scripting libraries use relevant Lucide symbols where that package has no corresponding brand mark. The strip remains a curated subset. Navigation follows Home, Work, About, Stack, Contact.
-
-### Automatic motion, final owner preference
-
-The header motion toggle has been removed. Animations start automatically after hydration, regardless of old local-storage preferences or OS motion settings. The logo rail's own pause button remains scoped to that rail. The root layout declares full motion; there is no global preference control or storage listener.
-
-The owner also requested removal of the logo rail pause button. The rail now runs continuously with no hover, focus, or button pause behavior.
+The portrait lights, availability indicator and logo strip animate automatically, even when the operating system requests reduced motion. The name and reading transitions start after hydration. The desktop 3D card still requires a click. Native project disclosures, the navigation links and a text version of all five technology categories remain available without JavaScript.
 
 ## Production project
 

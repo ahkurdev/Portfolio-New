@@ -9,7 +9,7 @@ interface LogoLoopProps {
   gap?: number;
   ariaLabel?: string;
 }
-// React Bits LogoLoop adapted to a compositor-driven loop with an explicit pause state.
+// Only the first set of logos is announced to screen readers.
 export default function LogoLoop({
   logos,
   speed = 30,
